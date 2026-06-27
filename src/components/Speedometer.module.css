@@ -1,0 +1,75 @@
+.wrap {
+  position: relative;
+  width: min(72vw, 320px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.compact {
+  width: 168px;
+}
+
+.svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.track {
+  stroke: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.tick {
+  stroke: var(--text-faint);
+  stroke-width: 2;
+}
+
+.hub {
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+
+.readout {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.value {
+  font-size: var(--fs-hero);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  color: var(--text);
+  text-shadow:
+    0 0 10px color-mix(in srgb, var(--accent) 70%, transparent),
+    0 0 28px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.compact .value {
+  font-size: var(--fs-2xl);
+}
+
+.unit {
+  font-size: var(--fs-sm);
+  letter-spacing: 0.15em;
+  color: var(--text-muted);
+  margin-top: var(--space-1);
+}
+
+.compact .unit {
+  font-size: var(--fs-xs);
+  margin-top: 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

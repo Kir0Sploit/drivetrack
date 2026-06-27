@@ -1,0 +1,8 @@
+.loading {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  min-height: 50vh;
+}

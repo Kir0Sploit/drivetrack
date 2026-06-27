@@ -1,0 +1,29 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background-color: var(--surface);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+}
+
+.title {
+  font-weight: var(--fw-semibold);
+}
+
+.body {
+  color: var(--text-muted);
+}
+
+.info {
+  border-left: 3px solid var(--brand);
+}
+.warning {
+  border-left: 3px solid var(--warning);
+}
+.danger {
+  border-left: 3px solid var(--danger);
+}

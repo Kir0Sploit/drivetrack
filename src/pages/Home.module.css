@@ -1,0 +1,197 @@
+.home {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Floating search at the top */
+.top {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+  right: var(--space-3);
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  background-color: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-e2);
+}
+
+.searchIcon {
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+}
+
+.search {
+  flex: 1;
+  min-height: 52px;
+  background: transparent;
+  border: none;
+  color: var(--text);
+  outline: none;
+  font-size: var(--fs-base);
+}
+
+.iconButton {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--fs-lg);
+  transition: transform var(--motion-fast) var(--ease-spring);
+}
+.iconButton:active {
+  transform: scale(0.92);
+}
+
+.suggestions {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-e2);
+  overflow: hidden;
+}
+
+.suggestion {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3) var(--space-4);
+  min-height: var(--touch-min);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  transition: background-color var(--motion-fast) var(--ease-standard);
+}
+.suggestion:hover {
+  background-color: color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+.error {
+  padding: var(--space-2) var(--space-3);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--danger);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+/* Bottom sheet */
+.bottom {
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+  z-index: var(--z-hud);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4) var(--space-4);
+  background: var(--gradient-surface);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-e2);
+}
+.bottom::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background-color: var(--text-faint);
+  opacity: 0.6;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.routeCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.routeInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.primary {
+  color: var(--text);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-lg);
+}
+
+.secondary,
+.muted {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.hint {
+  text-align: center;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.vehicleToggle {
+  display: inline-flex;
+  align-self: center;
+  gap: 2px;
+  padding: 4px;
+  background-color: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.vehicleBtn {
+  min-height: 38px;
+  padding: 0 var(--space-5);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.vehicleActive {
+  background-image: var(--gradient-brand);
+  color: var(--brand-contrast);
+  box-shadow: var(--glow-brand);
+}
