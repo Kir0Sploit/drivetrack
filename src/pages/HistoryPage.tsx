@@ -37,6 +37,7 @@ function groupByDay(trips: Trip[]): DayGroup[] {
 export function HistoryPage(): ReactElement {
   const goTo = useNavigate();
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const { trips, loading, remove } = useTrips({ search });
   const groups = useMemo(() => groupByDay(trips), [trips]);
 
@@ -47,18 +48,63 @@ export function HistoryPage(): ReactElement {
           ‹ Back
         </Button>
         <h2 className={styles.title}>History</h2>
+        <button
+          className={styles.searchToggle}
+          onClick={() => {
+            setSearchOpen((o) => !o);
+          }}
+          aria-label="Search trips"
+          aria-expanded={searchOpen}
+        >
+          🔍
+        </button>
       </header>
 
-      <input
-        className={styles.search}
-        type="search"
-        placeholder="Search by destination"
-        value={search}
-        onChange={(e) => {
-          setSearch(e.target.value);
-        }}
-        aria-label="Search trips"
-      />
+      {searchOpen ? (
+        <div className={styles.searchRow}>
+          <input
+            className={styles.search}
+            type="search"
+            autoFocus
+            placeholder="Search by destination"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === 'Escape') {
+                e.currentTarget.blur();
+                setSearchOpen(false);
+              }
+            }}
+            aria-label="Search trips"
+          />
+          <button
+            className={styles.searchClose}
+            onClick={() => {
+              setSearch('');
+              setSearchOpen(false);
+            }}
+            aria-label="Close search"
+          >
+            ✕
+          </button>
+        </div>
+      ) : null}
+
+      {!searchOpen && search ? (
+        <div className={styles.filterChip}>
+          <span>Filtered: “{search}”</span>
+          <button
+            onClick={() => {
+              setSearch('');
+            }}
+            aria-label="Clear filter"
+          >
+            ✕
+          </button>
+        </div>
+      ) : null}
 
       {loading ? <p className={styles.muted}>Loading…</p> : null}
       {!loading && trips.length === 0 ? (

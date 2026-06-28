@@ -23,6 +23,58 @@
   font-weight: var(--fw-bold);
 }
 
+.searchToggle {
+  margin-left: auto;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--surface-2) 80%, transparent);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: var(--fs-base);
+  transition: transform var(--motion-fast) var(--ease-spring);
+}
+.searchToggle:active {
+  transform: scale(0.92);
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.searchClose {
+  width: var(--touch-min);
+  min-width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: var(--radius-md);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.filterChip {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  background-color: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--brand) 30%, var(--border));
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.filterChip button {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background-color: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+
 .search {
   width: 100%;
   min-height: var(--touch-min);
