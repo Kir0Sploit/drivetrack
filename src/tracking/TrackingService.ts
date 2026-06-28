@@ -85,6 +85,7 @@ export class TrackingService {
   private tripId = '';
   private vehicleId = '';
   private startTime = 0;
+  private displaySpeedKmh = 0;
 
   constructor(
     private readonly deps: TrackingDeps,
@@ -105,6 +106,7 @@ export class TrackingService {
     this.prev = null;
     this.latestMotionG = null;
     this.lastMovementTs = this.startTime;
+    this.displaySpeedKmh = 0;
     this.smoother.reset();
 
     // Persist the trip up front so a crash still leaves a recoverable record.
@@ -336,8 +338,12 @@ export class TrackingService {
   ): void {
     if (!this.actor) return;
     const stats = this.actor.getSnapshot().context.stats;
+    // Light exponential smoothing removes GPS speed jitter; the speedometer
+    // needle eases on top of this for a smooth, accurate readout.
+    const targetKmh = mpsToKmh(built.speedMps);
+    this.displaySpeedKmh += (targetKmh - this.displaySpeedKmh) * 0.45;
     const telemetry: LiveTelemetry = {
-      speedKmh: mpsToKmh(built.speedMps),
+      speedKmh: this.displaySpeedKmh,
       heading: built.heading,
       altitude: fix.altitude,
       accuracy: fix.accuracy,

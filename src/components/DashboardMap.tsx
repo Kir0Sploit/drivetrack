@@ -1,6 +1,6 @@
 import { type ReactElement, useCallback, useEffect, useRef } from 'react';
 import { DEFAULT_CENTER, GPS, MPS_TO_KMH } from '@config/constants';
-import type { MapPort, UserMarkerMode } from '@core/ports';
+import type { LatLng, MapPort, UserMarkerMode } from '@core/ports';
 import type { VehicleType } from '@core/models';
 import { container } from '@services/container';
 import { useNavigationStore } from '@state/navigationStore';
@@ -14,16 +14,23 @@ function markerMode(speedKmh: number, vehicle: VehicleType): UserMarkerMode {
   return vehicle === 'motorcycle' ? 'motorcycle' : 'car';
 }
 
+const prefersReducedMotion = (): boolean =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * Full-bleed dashboard map. Shows the planned route immediately (fit to bounds),
- * then zooms in and follows the rider once GPS locks. The marker is a person
- * when stopped and the chosen vehicle when moving.
+ * Full-bleed dashboard map. GPS arrives ~1 Hz, so the marker and camera are
+ * interpolated between fixes with requestAnimationFrame for smooth, real-time
+ * motion. The marker is a person when stopped and the chosen vehicle moving.
  */
 export function DashboardMap(): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapPort | null>(null);
   const readyRef = useRef(false);
-  const firstFixRef = useRef(false);
+  const dispRef = useRef<LatLng | null>(null);
+  const animRef = useRef<number | null>(null);
+  const headingRef = useRef<number | null>(null);
+  const modeRef = useRef<UserMarkerMode>('person');
 
   const lat = useTelemetry((s) => s.telemetry.lat);
   const lng = useTelemetry((s) => s.telemetry.lng);
@@ -32,18 +39,22 @@ export function DashboardMap(): ReactElement {
   const route = useNavigationStore((s) => s.route);
   const vehicleType = useVehicles((s) => s.getActive().type);
 
+  headingRef.current = heading;
+  modeRef.current = markerMode(speedKmh, vehicleType);
+
   useEffect(() => {
     const el = ref.current;
     if (!el || !container.has('map')) return;
     const map = container.get('map');
     mapRef.current = map;
     readyRef.current = false;
-    firstFixRef.current = false;
+    dispRef.current = null;
     void map
       .mount(el, { center: DEFAULT_CENTER, zoom: 16, heading: 0, tilt: 0 })
       .then(() => {
         readyRef.current = true;
-        map.followUser(true);
+        // We drive the camera manually each animation frame for smooth follow.
+        map.followUser(false);
         map.setTrafficLayer(true);
         map.setNightMode(useSettings.getState().theme === 'dark');
         const { route: r, destination: d } = useNavigationStore.getState();
@@ -55,23 +66,45 @@ export function DashboardMap(): ReactElement {
       })
       .catch(() => undefined);
     return () => {
+      if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+      animRef.current = null;
       readyRef.current = false;
       map.unmount();
       mapRef.current = null;
     };
   }, []);
 
+  // Smoothly interpolate marker + camera from the last shown point to the new fix.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !readyRef.current || lat === null || lng === null) return;
-    const pos = { lat, lng };
-    // First fix: zoom in to the rider. Afterwards followUser pans automatically.
-    if (!firstFixRef.current) {
-      firstFixRef.current = true;
-      map.setCamera({ center: pos, zoom: 17 });
+    const target: LatLng = { lat, lng };
+
+    if (!dispRef.current) {
+      dispRef.current = target;
+      map.setUserMarker(target, headingRef.current, modeRef.current);
+      map.setCamera({ center: target, zoom: 17 }, false);
+      return;
     }
-    map.setUserMarker(pos, heading, markerMode(speedKmh, vehicleType));
-  }, [lat, lng, heading, speedKmh, vehicleType]);
+
+    const from = dispRef.current;
+    const duration = prefersReducedMotion() ? 0 : 1000;
+    const start = performance.now();
+    if (animRef.current !== null) cancelAnimationFrame(animRef.current);
+
+    const tick = (now: number): void => {
+      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      const cur: LatLng = {
+        lat: from.lat + (target.lat - from.lat) * t,
+        lng: from.lng + (target.lng - from.lng) * t,
+      };
+      dispRef.current = cur;
+      map.setUserMarker(cur, headingRef.current, modeRef.current);
+      map.setCamera({ center: cur }, false);
+      animRef.current = t < 1 ? requestAnimationFrame(tick) : null;
+    };
+    animRef.current = requestAnimationFrame(tick);
+  }, [lat, lng]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -81,7 +114,6 @@ export function DashboardMap(): ReactElement {
       map.setDestinationMarker(
         useNavigationStore.getState().destination?.location ?? null,
       );
-      if (!firstFixRef.current) map.fitToPath(route.path);
     } else {
       map.clearRoutes();
       map.setDestinationMarker(null);
@@ -90,11 +122,9 @@ export function DashboardMap(): ReactElement {
 
   const recenter = useCallback((): void => {
     const map = mapRef.current;
-    if (map && lat !== null && lng !== null) {
-      map.followUser(true);
-      map.setCamera({ center: { lat, lng }, zoom: 17 });
-    }
-  }, [lat, lng]);
+    const pos = dispRef.current;
+    if (map && pos) map.setCamera({ center: pos, zoom: 17 }, false);
+  }, []);
 
   return (
     <div className={styles.wrap}>
